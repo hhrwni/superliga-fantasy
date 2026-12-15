@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SuperLiga" />
-  <title> SuperLiga Fantasy</title>
+  <meta name="apple-mobile-web-app-title" content="LaLiga H2H" />
+  <title>LaLiga H2H — Liga Fantasy 1 vs 1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,7 +86,7 @@
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center text-xl shadow-lg">⚽</div>
           <div>
-            <h3 class="text-lg font-extrabold text-white">Instalar SuperLiga Fantasy</h3>
+            <h3 class="text-lg font-extrabold text-white">Instalar LaLiga H2H</h3>
             <p class="text-xs text-slate-400">Acceso directo y modo 100% offline</p>
           </div>
         </div>
@@ -110,6 +110,85 @@
         <button id="native-install-btn" class="hidden flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg transition">Instalar Ahora</button>
         <button onclick="closeInstallModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition">Entendido</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL MODO HISTORIA (9:16 COMPACTO PARA CAPTURE O DESCARGA PNG) -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden bg-[#05080f]/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-[390px] flex flex-col gap-3 my-auto">
+      <!-- Barra superior de acciones -->
+      <div class="flex flex-col gap-2 bg-slate-900/95 border border-slate-800 px-3.5 py-2.5 rounded-2xl">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="downloadStoryPNG()" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950/60 transition">
+            <span>⬇️</span>
+            <span>Guardar PNG</span>
+          </button>
+          <button onclick="shareStoryPNG()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+            <span>📤</span>
+            <span>Compartir</span>
+          </button>
+          <button onclick="closeStoryModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+            Cerrar ✕
+          </button>
+        </div>
+        <label class="flex items-center justify-between text-[11px] font-bold text-slate-300 pt-1 border-t border-slate-800/80 cursor-pointer">
+          <span>Incluir cruces de la jornada en Historia / PNG</span>
+          <input id="story-include-matches" type="checkbox" checked onchange="openStoryModal()" class="accent-rose-500 w-4 h-4 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Tarjeta Vertical Lista para Capture / Historia -->
+      <div id="story-card" class="w-full bg-gradient-to-b from-[#111827] via-[#0b101d] to-[#080c15] border border-slate-700/80 rounded-[28px] p-5 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-44 h-44 bg-rose-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Encabezado Historia -->
+        <div class="flex items-center justify-between border-b border-slate-800/90 pb-3.5 mb-3.5 relative z-10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center text-lg shadow-md">⚽</div>
+            <div>
+              <h3 class="text-sm font-black tracking-tight text-white leading-none">LALIGA <span class="text-rose-500">H2H</span></h3>
+              <p id="story-subtitle" class="text-[11px] font-semibold text-slate-400 mt-1">Tabla General · 1 vs 1</p>
+            </div>
+          </div>
+          <span id="story-md-pill" class="px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-extrabold">
+            0 / 35 Jdas
+          </span>
+        </div>
+
+        <!-- Tabla Compacta de Posiciones -->
+        <div class="bg-slate-950/75 border border-slate-800/90 rounded-2xl overflow-hidden relative z-10">
+          <div class="grid grid-cols-12 px-3 py-2 bg-slate-900/95 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <div class="col-span-1 text-center">#</div>
+            <div class="col-span-5">Mánager</div>
+            <div class="col-span-2 text-center">G-E-P</div>
+            <div class="col-span-2 text-center">DIF</div>
+            <div class="col-span-2 text-right text-white">PTS</div>
+          </div>
+          <div id="story-rows" class="divide-y divide-slate-800/60">
+            <!-- Filas compactas dinámicas -->
+          </div>
+        </div>
+
+        <!-- Cruces de la Jornada -->
+        <div id="story-last-md-box" class="mt-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3 relative z-10">
+          <div class="flex items-center justify-between mb-2">
+            <span id="story-last-md-title" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">⚡ Cruces Jornada 1</span>
+            <span id="story-mvp-pill" class="text-[10px] font-bold text-amber-400 truncate max-w-[160px]"></span>
+          </div>
+          <div id="story-last-matches" class="space-y-1.5 text-xs">
+            <!-- Cruces compactos -->
+          </div>
+        </div>
+
+        <!-- Pie sutil -->
+        <div class="mt-3 pt-2 flex items-center justify-between text-[10px] text-slate-500 font-semibold relative z-10">
+          <span>Desempate: PTS · H2H · DIF · PF</span>
+          <span class="text-slate-400">LaLiga H2H</span>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400">Toma captura directa aquí o toca <span class="text-white font-bold">Guardar Imagen PNG</span>.</p>
     </div>
   </div>
 
@@ -142,8 +221,8 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">SuperLiga <span class="text-rose-500">FANTASY</span></h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">H2H</span>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">LALIGA <span class="text-rose-500">H2H</span></h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">1 vs 1</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-400 font-medium">6 Mánagers · 7 Vueltas Equilibradas</p>
         </div>
@@ -159,6 +238,10 @@
 
       <!-- ACCIONES RÁPIDAS -->
       <div class="flex items-center gap-2">
+        <button onclick="openStoryModal()" title="Vista compacta para Historia" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>📸</span>
+          <span class="hidden sm:inline">Historia</span>
+        </button>
         <button onclick="openWaModal()" title="Compartir resumen en WhatsApp" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition">
           <span>📲</span>
           <span class="hidden sm:inline">WhatsApp</span>
@@ -209,9 +292,15 @@
             </h2>
             <p class="text-xs text-slate-400">Desempate: 1° PTS · 2° Duelo Directo (H2H) · 3° Diferencia (DIF) · 4° Favor (PF)</p>
           </div>
-          <button onclick="switchTab('jornadas')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow transition">
-            + Anotar Jornada
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="openStoryModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>📸</span>
+              <span>Modo Historia</span>
+            </button>
+            <button onclick="switchTab('jornadas')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow transition">
+              + Anotar Jornada
+            </button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -543,8 +632,8 @@
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
 
         const manifest = {
-          name: 'SuperLiga Fantasy',
-          short_name: 'SuperLiga',
+          name: 'LaLiga H2H — Liga Fantasy 1 vs 1',
+          short_name: 'LaLiga H2H',
           description: 'Gestor oficial de enfrentamientos directos 1 vs 1 en LaLiga',
           start_url: './',
           display: 'standalone',
@@ -628,6 +717,383 @@
     }
     function closeInstallModal() {
       document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    // ============================================================================
+    // MODO HISTORIA (VISTA COMPACTA 9:16 + GENERADOR DE IMAGEN PNG)
+    // ============================================================================
+    function getManagerStreaks() {
+      const { struct, schedule } = buildFullSchedule();
+      const formMap = {};
+      struct.activeManagers.forEach(m => { formMap[m.id] = []; });
+
+      for (let md = struct.startMd; md <= struct.lastValidMd; md++) {
+        const info = schedule[md];
+        if (!info || info.status !== 'valid') continue;
+        info.matches.forEach(([h, a]) => {
+          const hs = getManagerScore(md, h.id);
+          const as = getManagerScore(md, a.id);
+          if (hs.hasValue || as.hasValue) {
+            if (hs.pts > as.pts) {
+              formMap[h.id].push('W');
+              formMap[a.id].push('L');
+            } else if (as.pts > hs.pts) {
+              formMap[a.id].push('W');
+              formMap[h.id].push('L');
+            } else {
+              formMap[h.id].push('D');
+              formMap[a.id].push('D');
+            }
+          }
+        });
+      }
+
+      const badges = {};
+      Object.keys(formMap).forEach(id => {
+        const arr = formMap[id];
+        if (arr.length >= 2) {
+          const last = arr[arr.length - 1];
+          let run = 1;
+          for (let i = arr.length - 2; i >= 0; i--) {
+            if (arr[i] === last) run++;
+            else break;
+          }
+          if (last === 'W' && run >= 2) badges[id] = `🔥${run}`;
+          else if (last === 'L' && run >= 2) badges[id] = `❄️${run}`;
+          else badges[id] = '';
+        } else {
+          badges[id] = '';
+        }
+      });
+      return badges;
+    }
+
+    function openStoryModal() {
+      const { struct, schedule, standings, playedMatchdays } = calculateStandings();
+      const streaks = getManagerStreaks();
+      const md = state.selectedMatchday;
+      const dayInfo = schedule[md];
+      const includeMatches = document.getElementById('story-include-matches')?.checked ?? true;
+
+      document.getElementById('story-subtitle').textContent = dayInfo && dayInfo.vuelta
+        ? `Jornada ${md} · Vuelta ${dayInfo.vuelta} de ${struct.totalRounds}`
+        : `Jornada ${md} · Clasificación 1 vs 1`;
+      document.getElementById('story-md-pill').textContent = `${playedMatchdays}/${struct.validMdsCount} Jdas`;
+
+      const rowsContainer = document.getElementById('story-rows');
+      rowsContainer.innerHTML = standings.map((row, idx) => {
+        const pos = idx + 1;
+        const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : `<span class="text-slate-400 font-bold text-xs">${pos}</span>`;
+        const rowHighlight = pos === 1 ? 'bg-amber-500/[0.08]' : '';
+        const diff = row.pf - row.pc;
+        const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+        const streakTag = streaks[row.manager.id] ? `<span class="ml-1 text-[10px] font-extrabold">${streaks[row.manager.id]}</span>` : '';
+
+        return `
+          <div class="grid grid-cols-12 items-center px-3 py-2.5 ${rowHighlight}">
+            <div class="col-span-1 text-center text-xs font-black">${medal}</div>
+            <div class="col-span-5 pr-1">
+              <div class="text-xs font-extrabold text-white truncate">${escapeHtml(getDisplayName(row.manager))}${streakTag}</div>
+              <div class="text-[10px] text-slate-400 font-medium">${row.pf} PF</div>
+            </div>
+            <div class="col-span-2 text-center text-[11px] font-semibold text-slate-300">${row.pg}-${row.pe}-${row.pp}</div>
+            <div class="col-span-2 text-center text-[11px] font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diffStr}</div>
+            <div class="col-span-2 text-right">
+              <span class="inline-block min-w-[2rem] text-center px-2 py-0.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-black">${row.pts}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const lastMdBox = document.getElementById('story-last-md-box');
+      const lastMdTitle = document.getElementById('story-last-md-title');
+      const lastMatchesEl = document.getElementById('story-last-matches');
+      const mvpPill = document.getElementById('story-mvp-pill');
+
+      if (includeMatches && dayInfo && dayInfo.status === 'valid' && dayInfo.matches.length > 0) {
+        lastMdBox.classList.remove('hidden');
+        lastMdTitle.textContent = `⚡ Duelos Jornada ${md}`;
+
+        let maxPts = -Infinity;
+        let mvpNames = [];
+        struct.activeManagers.forEach(m => {
+          const sc = getManagerScore(md, m.id);
+          if (sc.hasValue) {
+            if (sc.pts > maxPts) {
+              maxPts = sc.pts;
+              mvpNames = [getDisplayName(m)];
+            } else if (sc.pts === maxPts) {
+              mvpNames.push(getDisplayName(m));
+            }
+          }
+        });
+        mvpPill.textContent = maxPts > -Infinity ? `🔥 MVP: ${mvpNames.join(', ')} (${maxPts})` : '';
+
+        lastMatchesEl.innerHTML = dayInfo.matches.map(([h, a]) => {
+          const hs = getManagerScore(md, h.id);
+          const as = getManagerScore(md, a.id);
+          const played = hs.hasValue || as.hasValue;
+          const diffPts = played ? Math.abs(hs.pts - as.pts) : null;
+          const spiceBadge = played && diffPts !== null && diffPts <= 5 && hs.pts !== as.pts
+            ? '<span class="text-[9px] font-black text-amber-400 ml-1">🔥</span>'
+            : (played && diffPts !== null && diffPts >= 25 ? '<span class="text-[9px] font-black text-rose-400 ml-1">💥</span>' : '');
+          return `
+            <div class="flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-800/80 text-[11px]">
+              <span class="font-bold truncate max-w-[38%] ${played && hs.pts > as.pts ? 'text-emerald-400' : 'text-slate-200'}">${escapeHtml(getDisplayName(h))}</span>
+              <span class="font-black px-2 py-0.5 rounded bg-slate-950 text-white shrink-0">
+                ${played ? `${hs.pts} - ${as.pts}${spiceBadge}` : 'vs'}
+              </span>
+              <span class="font-bold truncate max-w-[38%] text-right ${played && as.pts > hs.pts ? 'text-emerald-400' : 'text-slate-200'}">${escapeHtml(getDisplayName(a))}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        lastMdBox.classList.add('hidden');
+      }
+
+      document.getElementById('story-modal').classList.remove('hidden');
+    }
+
+    function closeStoryModal() {
+      document.getElementById('story-modal').classList.add('hidden');
+    }
+
+    function buildStoryCanvas() {
+      const { struct, schedule, standings, playedMatchdays } = calculateStandings();
+      const streaks = getManagerStreaks();
+      const md = state.selectedMatchday;
+      const dayInfo = schedule[md];
+      const includeMatches = document.getElementById('story-include-matches')?.checked ?? true;
+
+      const rowHeight = 76;
+      const headerHeight = 175;
+      const tableHeaderHeight = 50;
+      const matchesCount = (includeMatches && dayInfo && dayInfo.status === 'valid') ? dayInfo.matches.length : 0;
+      const matchesSectionHeight = matchesCount > 0 ? (82 + matchesCount * 48) : 0;
+      const footerHeight = 75;
+
+      const width = 1080;
+      const contentNeeded = headerHeight + tableHeaderHeight + (standings.length * rowHeight) + matchesSectionHeight + footerHeight + 90;
+      const height = Math.max(1920, contentNeeded);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.5, '#090d16');
+      bgGrad.addColorStop(1, '#060911');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const glow = ctx.createRadialGradient(width - 140, 100, 20, width - 140, 100, 380);
+      glow.addColorStop(0, 'rgba(244, 63, 94, 0.22)');
+      glow.addColorStop(1, 'rgba(244, 63, 94, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, 520);
+
+      const drawRoundRect = (x, y, w, h, r, fill, stroke) => {
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      };
+
+      const pad = 56;
+      const topOffset = height > 1920 ? 50 : Math.floor((1920 - contentNeeded) / 3) + 40;
+
+      drawRoundRect(pad, topOffset, 72, 72, 20, '#e11d48', null);
+      ctx.font = '38px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚽', pad + 36, topOffset + 37);
+
+      ctx.textAlign = 'left';
+      ctx.font = '900 38px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('LALIGA ', pad + 92, topOffset + 24);
+      const laligaW = ctx.measureText('LALIGA ').width;
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('H2H', pad + 92 + laligaW, topOffset + 24);
+
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      const subText = (dayInfo && dayInfo.vuelta)
+        ? `Jornada ${md} · Vuelta ${dayInfo.vuelta} de ${struct.totalRounds}`
+        : `Jornada ${md} · Clasificación 1 vs 1`;
+      ctx.fillText(subText, pad + 92, topOffset + 58);
+
+      const pillText = `${playedMatchdays}/${struct.validMdsCount} Jdas`;
+      ctx.font = '800 21px Inter, sans-serif';
+      const pillW = ctx.measureText(pillText).width + 40;
+      drawRoundRect(width - pad - pillW, topOffset + 12, pillW, 48, 16, 'rgba(244, 63, 94, 0.16)', 'rgba(244, 63, 94, 0.45)');
+      ctx.fillStyle = '#fda4af';
+      ctx.textAlign = 'center';
+      ctx.fillText(pillText, width - pad - pillW / 2, topOffset + 37);
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad, topOffset + 96);
+      ctx.lineTo(width - pad, topOffset + 96);
+      ctx.stroke();
+
+      const tableY = topOffset + 122;
+      const tableW = width - pad * 2;
+      const tableH = tableHeaderHeight + standings.length * rowHeight;
+      drawRoundRect(pad, tableY, tableW, tableH, 26, 'rgba(15, 23, 42, 0.88)', '#1e293b');
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('#', pad + 48, tableY + 26);
+      ctx.textAlign = 'left';
+      ctx.fillText('MÁNAGER', pad + 104, tableY + 26);
+      ctx.textAlign = 'center';
+      ctx.fillText('G-E-P', pad + 565, tableY + 26);
+      ctx.fillText('DIF', pad + 725, tableY + 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('PTS', pad + 885, tableY + 26);
+
+      standings.forEach((row, idx) => {
+        const y = tableY + tableHeaderHeight + idx * rowHeight;
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(width - pad, y);
+        ctx.stroke();
+
+        if (idx === 0) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+          ctx.fillRect(pad + 2, y + 1, tableW - 4, rowHeight - 2);
+        }
+
+        const centerY = y + rowHeight / 2;
+        ctx.textAlign = 'center';
+        if (idx < 3) {
+          ctx.font = '28px sans-serif';
+          ctx.fillText(['🥇', '🥈', '🥉'][idx], pad + 48, centerY + 2);
+        } else {
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(String(idx + 1), pad + 48, centerY);
+        }
+
+        ctx.textAlign = 'left';
+        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        let name = getDisplayName(row.manager);
+        if (name.length > 18) name = name.slice(0, 17) + '…';
+        const stTag = streaks[row.manager.id] ? `  ${streaks[row.manager.id]}` : '';
+        ctx.fillText(`${name}${stTag}`, pad + 104, centerY - 10);
+
+        ctx.font = '600 17px Inter, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(`${row.pf} PF`, pad + 104, centerY + 16);
+
+        ctx.textAlign = 'center';
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`${row.pg}-${row.pe}-${row.pp}`, pad + 565, centerY);
+
+        const diff = row.pf - row.pc;
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillStyle = diff >= 0 ? '#34d399' : '#fb7185';
+        ctx.fillText(diff > 0 ? `+${diff}` : `${diff}`, pad + 725, centerY);
+
+        drawRoundRect(pad + 840, centerY - 22, 90, 44, 14, 'rgba(244, 63, 94, 0.2)', 'rgba(244, 63, 94, 0.45)');
+        ctx.font = '900 24px Inter, sans-serif';
+        ctx.fillStyle = '#fda4af';
+        ctx.fillText(String(row.pts), pad + 885, centerY + 1);
+      });
+
+      let curY = tableY + tableH + 32;
+      if (matchesCount > 0) {
+        drawRoundRect(pad, curY, tableW, matchesSectionHeight - 16, 24, 'rgba(15, 23, 42, 0.78)', '#1e293b');
+        ctx.textAlign = 'left';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`⚡ DUELOS JORNADA ${md}`, pad + 26, curY + 32);
+
+        dayInfo.matches.forEach(([h, a], mIdx) => {
+          const mY = curY + 58 + mIdx * 46;
+          const hs = getManagerScore(md, h.id);
+          const as = getManagerScore(md, a.id);
+          const played = hs.hasValue || as.hasValue;
+
+          ctx.font = '700 20px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = (played && hs.pts > as.pts) ? '#34d399' : '#e2e8f0';
+          ctx.fillText(getDisplayName(h).slice(0, 18), pad + 28, mY + 14);
+
+          ctx.textAlign = 'center';
+          ctx.font = '900 20px Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(played ? `${hs.pts}  -  ${as.pts}` : 'vs', width / 2, mY + 14);
+
+          ctx.textAlign = 'right';
+          ctx.font = '700 20px Inter, sans-serif';
+          ctx.fillStyle = (played && as.pts > hs.pts) ? '#34d399' : '#e2e8f0';
+          ctx.fillText(getDisplayName(a).slice(0, 18), width - pad - 28, mY + 14);
+        });
+      }
+
+      ctx.textAlign = 'left';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Desempate: PTS · H2H · DIF · PF', pad, height - 42);
+      ctx.textAlign = 'right';
+      ctx.fillText('LaLiga H2H Fantasy', width - pad, height - 42);
+
+      return { canvas, md };
+    }
+
+    function downloadStoryPNG() {
+      const { canvas, md } = buildStoryCanvas();
+      const link = document.createElement('a');
+      link.download = `Tabla_LaLiga_H2H_Jda${md}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Imagen PNG lista para tu historia', '📸');
+    }
+
+    async function shareStoryPNG() {
+      const { canvas, md } = buildStoryCanvas();
+      if (!navigator.share || !navigator.canShare) {
+        downloadStoryPNG();
+        return;
+      }
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          downloadStoryPNG();
+          return;
+        }
+        const file = new File([blob], `Tabla_LaLiga_H2H_Jda${md}.png`, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `LaLiga H2H — Jornada ${md}`
+            });
+          } catch (e) {}
+        } else {
+          downloadStoryPNG();
+        }
+      }, 'image/png');
     }
 
     // ============================================================================
@@ -833,7 +1299,6 @@
         });
       }
 
-      // Calcular puntos y diferencia en duelos directos (H2H) entre mánagers empatados en PTS
       const allStats = Object.values(statsMap);
       allStats.forEach(item => {
         const tiedIds = new Set(
@@ -855,12 +1320,6 @@
         }
       });
 
-      // Ordenar según jerarquía oficial:
-      // 1° Puntos H2H (PTS)
-      // 2° Puntos en duelos directos entre empatados (h2hPts)
-      // 3° Diferencia de puntos en duelos directos entre empatados (h2hDiff)
-      // 4° Diferencia total de puntos fantasy (DIF = PF - PC)
-      // 5° Puntos fantasy a favor (PF)
       const standings = allStats.sort((a, b) => {
         if (b.pts !== a.pts) return b.pts - a.pts;
         if (b.h2hPts !== a.h2hPts) return b.h2hPts - a.h2hPts;
@@ -953,12 +1412,12 @@
         ? `${recordScore.managerName} (Jda ${recordScore.md})`
         : 'Sin datos aún';
 
-      // Detectar qué puntajes tienen empate para resaltar columna H2H
       const ptsFreq = {};
       standings.forEach(s => {
         ptsFreq[s.pts] = (ptsFreq[s.pts] || 0) + 1;
       });
 
+      const streaks = getManagerStreaks();
       const tbody = document.getElementById('standings-body');
       tbody.innerHTML = standings.map((row, idx) => {
         const pos = idx + 1;
@@ -982,7 +1441,7 @@
           <tr class="${rowBg} transition">
             <td class="py-3.5 px-3 text-center">${posBadge}</td>
             <td class="py-3.5 px-3">
-              <div class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(getDisplayName(row.manager))}</div>
+              <div class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(getDisplayName(row.manager))}${streaks[row.manager.id] ? `<span class="ml-1.5 text-xs font-extrabold">${streaks[row.manager.id]}</span>` : ''}</div>
               <div class="text-[11px] text-slate-400 sm:hidden">PC: ${row.pc}</div>
             </td>
             <td class="py-3.5 px-2 text-center font-semibold text-slate-300">${row.pj}</td>
@@ -1000,7 +1459,6 @@
         `;
       }).join('');
 
-      // Vista rápida de cruces de la jornada seleccionada
       const quickMd = state.selectedMatchday;
       const dayInfo = schedule[quickMd];
       document.getElementById('quick-md-title').textContent = `⚡ Cruces de la Jornada ${quickMd}${dayInfo?.vuelta ? ` (Vuelta ${dayInfo.vuelta})` : ''}`;
@@ -1091,7 +1549,6 @@
         badge.textContent = `Fuera de Vueltas Reguladas`;
       }
 
-      // Calcular MVP y Media de la fecha
       let maxPts = -Infinity;
       let sumPts = 0;
       let countScored = 0;
@@ -1116,7 +1573,6 @@
         document.getElementById('md-avg-label').textContent = '—';
       }
 
-      // Renderizar duelos 1 vs 1 interactivos (preservando foco si se está escribiendo)
       const container = document.getElementById('md-duels-editor');
       const activeEl = document.activeElement;
       const focusedKey = activeEl && activeEl.dataset ? activeEl.dataset.duelInput : null;
@@ -1166,7 +1622,6 @@
             </div>
 
             <div class="grid grid-cols-11 items-center gap-2">
-              <!-- Local -->
               <div class="col-span-5 bg-slate-950/90 border ${hCardStyle} rounded-2xl p-3 text-center space-y-2 transition">
                 <div class="truncate font-extrabold text-sm text-white" title="${escapeHtml(getDisplayName(home))}">${escapeHtml(getDisplayName(home))}</div>
                 <div>${hStatus}</div>
@@ -1181,10 +1636,8 @@
                 />
               </div>
 
-              <!-- VS -->
               <div class="col-span-1 text-center font-black text-xs text-slate-500">VS</div>
 
-              <!-- Visitante -->
               <div class="col-span-5 bg-slate-950/90 border ${aCardStyle} rounded-2xl p-3 text-center space-y-2 transition">
                 <div class="truncate font-extrabold text-sm text-white" title="${escapeHtml(getDisplayName(away))}">${escapeHtml(getDisplayName(away))}</div>
                 <div>${aStatus}</div>
@@ -1272,7 +1725,6 @@
         vueltaFilter.value = currentVueltaVal;
       }
 
-      // Matriz de equilibrio
       const matrix = {};
       struct.activeManagers.forEach(m1 => {
         matrix[m1.id] = {};
@@ -1318,7 +1770,6 @@
         </tbody>
       `;
 
-      // Listado de jornadas
       const selectedMgr = mgrFilter.value;
       const selectedVuelta = vueltaFilter.value;
       const roundsGrid = document.getElementById('calendar-rounds-grid');
@@ -1497,15 +1948,84 @@
     // ============================================================================
     // COMPARTIR EN WHATSAPP & RESPALDO JSON
     // ============================================================================
+    function generateSpicyHighlights(md, dayInfo, standings) {
+      if (!dayInfo || dayInfo.status !== 'valid' || !dayInfo.matches.length) return [];
+      const streaks = getManagerStreaks();
+      const notes = [];
+
+      let closestDuel = null;
+      let biggestBlowout = null;
+
+      dayInfo.matches.forEach(([h, a]) => {
+        const hs = getManagerScore(md, h.id);
+        const as = getManagerScore(md, a.id);
+        if (!hs.hasValue && !as.hasValue) return;
+        const diff = Math.abs(hs.pts - as.pts);
+        if (hs.pts !== as.pts) {
+          const winner = hs.pts > as.pts ? getDisplayName(h) : getDisplayName(a);
+          const loser = hs.pts > as.pts ? getDisplayName(a) : getDisplayName(h);
+          const wPts = Math.max(hs.pts, as.pts);
+          const lPts = Math.min(hs.pts, as.pts);
+
+          if (!closestDuel || diff < closestDuel.diff) {
+            closestDuel = { winner, loser, wPts, lPts, diff };
+          }
+          if (!biggestBlowout || diff > biggestBlowout.diff) {
+            biggestBlowout = { winner, loser, wPts, lPts, diff };
+          }
+        }
+      });
+
+      if (closestDuel && closestDuel.diff <= 5) {
+        notes.push(`🔥 *${closestDuel.winner}* se lo llevó por un suspiro (${closestDuel.wPts}-${closestDuel.lPts}, apenas ${closestDuel.diff} pt${closestDuel.diff === 1 ? '' : 's'}) ante *${closestDuel.loser}*.`);
+      }
+
+      if (biggestBlowout && biggestBlowout.diff >= 25 && (!closestDuel || biggestBlowout.winner !== closestDuel.winner || biggestBlowout.diff > closestDuel.diff)) {
+        notes.push(`💥 Tremendo golpe de *${biggestBlowout.winner}* (${biggestBlowout.wPts}-${biggestBlowout.lPts}, +${biggestBlowout.diff} pts) sobre *${biggestBlowout.loser}*.`);
+      }
+
+      if (standings.length >= 2 && standings[0].pj > 0) {
+        const top1 = standings[0];
+        const top2 = standings[1];
+        const gap = top1.pts - top2.pts;
+        if (gap === 0) {
+          notes.push(`⚔️ Cima al rojo vivo: *${getDisplayName(top1.manager)}* y *${getDisplayName(top2.manager)}* empatados en la punta con *${top1.pts} pts*.`);
+        } else if (gap >= 6) {
+          notes.push(`👑 Jerarquía arriba: *${getDisplayName(top1.manager)}* manda con *${top1.pts} pts* (+${gap} sobre *${getDisplayName(top2.manager)}*).`);
+        }
+      }
+
+      const hotMgr = standings.find(s => {
+        const tag = streaks[s.manager.id] || '';
+        const n = parseInt(tag.replace(/\D/g, ''), 10);
+        return tag.startsWith('🔥') && n >= 3;
+      });
+      if (hotMgr) {
+        const n = parseInt((streaks[hotMgr.manager.id] || '').replace(/\D/g, ''), 10);
+        notes.push(`⚡ *${getDisplayName(hotMgr.manager)}* encadena *${n} triunfos seguidos* y no afloja.`);
+      }
+
+      return notes.slice(0, 3);
+    }
+
     function openWaModal() {
       const { struct, schedule, standings } = calculateStandings();
       const md = state.selectedMatchday;
       const dayInfo = schedule[md];
 
-      let text = `⚽ *SuperLiga — JORNADA ${md}*\n`;
+      let text = `⚽ *LALIGA H2H — JORNADA ${md}*\n`;
       if (dayInfo && dayInfo.vuelta) {
         text += `🔄 _Vuelta ${dayInfo.vuelta} de ${struct.totalRounds}_\n`;
       }
+
+      const highlights = generateSpicyHighlights(md, dayInfo, standings);
+      if (highlights.length > 0) {
+        text += `\n📌 *LO QUE PICÓ:*\n`;
+        highlights.forEach(line => {
+          text += `${line}\n`;
+        });
+      }
+
       text += `\n🏟️ *RESULTADOS DUELOS 1 vs 1:*\n`;
 
       if (dayInfo && dayInfo.matches.length > 0) {
@@ -1525,16 +2045,6 @@
         text += `• Sin duelos programados esta fecha\n`;
       }
 
-      // Mostrar también cruces de la siguiente jornada si existe y es válida
-      const nextMd = md + 1;
-      const nextDay = schedule[nextMd];
-      if (nextDay && nextDay.status === 'valid' && nextDay.matches.length > 0) {
-        text += `\n📅 *PRÓXIMA JORNADA (${nextMd}):*\n`;
-        nextDay.matches.forEach(([h, a]) => {
-          text += `• ${getDisplayName(h)} vs ${getDisplayName(a)}\n`;
-        });
-      }
-
       text += `\n🏆 *CLASIFICACIÓN GENERAL:*\n`;
       standings.forEach((row, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
@@ -1543,8 +2053,8 @@
         text += `${medal} *${getDisplayName(row.manager)}* — *${row.pts} pts* (DIF ${diffStr} | ${row.pf} PF)\n`;
       });
 
-      document.getElementById('wa-preview-text').value = text;
-      document.getElementById('wa-direct-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      document.getElementById('wa-preview-text').value = text.trim();
+      document.getElementById('wa-direct-link').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(text.trim())}`;
       document.getElementById('wa-modal').classList.remove('hidden');
     }
 
